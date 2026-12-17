@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cricket Clash: India vs Australia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07131d;color:#f4f7fb;font-family:system-ui,Arial;display:flex;justify-content:center;min-height:100vh}
+#app{width:min(100%,480px);min-height:100vh;background:linear-gradient(180deg,#10283a,#07131d 55%);padding:14px;display:flex;flex-direction:column;gap:12px}
+header{text-align:center}.logo{font-weight:1000;font-size:25px;letter-spacing:1px}.sub{color:#a8c0d2;font-size:12px}
+.panel{background:#122638;border:1px solid #29465b;border-radius:16px;padding:13px;box-shadow:0 8px 25px #0004}
+h2{font-size:16px;margin:0 0 10px}.row{display:flex;gap:8px}.row>*{flex:1}
+button,select{border:0;border-radius:11px;padding:12px;background:#25465d;color:white;font-weight:800;font-size:14px}
+button.primary{background:#13a36f;color:#041b13}button:disabled{opacity:.35}
+select{width:100%;margin:5px 0 10px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}.team{padding:14px 6px;border:2px solid #29465b;background:#102235}.team.active{border-color:#20d997;background:#153d35}
+.score{display:flex;justify-content:space-between;align-items:center}.big{font-size:29px;font-weight:950}.muted{color:#9eb4c4;font-size:12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{background:#203c50;border-radius:20px;padding:5px 9px;font-size:11px}
+#field{height:260px;border-radius:16px;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#78b75b 0%,#3e8c48 58%,#1d6339 100%);border:4px solid #b7d69b}
+#field:before{content:"";position:absolute;left:35%;right:35%;top:0;bottom:0;background:#c6a879;border-left:2px solid #e6d3a7;border-right:2px solid #e6d3a7}
+.pitchline{position:absolute;left:37%;right:37%;height:2px;background:#fff;top:22%}.pitchline.bottom{top:78%}
+.stumps{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:5px;top:17%}.stumps.bottom{top:73%}.stumps i{height:24px;width:3px;background:#fff}
+#ball{position:absolute;width:13px;height:13px;border-radius:50%;background:#e83d4f;left:50%;top:48%;box-shadow:0 0 9px #fff;transition:all .35s}
+#batter{position:absolute;left:50%;top:79%;transform:translate(-50%,-50%);font-size:30px}
+#bowler{position:absolute;left:50%;top:9%;transform:translate(-50%,-50%);font-size:25px}
+#fieldmsg{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.controls{text-align:center}.swipepad{height:118px;border:2px dashed #56758b;border-radius:14px;display:flex;align-items:center;justify-content:center;touch-action:none;background:#0b1b29;position:relative}
+.swipepad strong{font-size:15px}.swipepad small{display:block;color:#9eb4c4;font-weight:500;margin-top:5px}
+.dirs{display:flex;justify-content:space-around;color:#b9d3e4;font-size:12px;margin-top:7px}
+.meter{height:16px;border-radius:20px;background:#263e50;overflow:hidden;margin:10px 0;position:relative}.meterfill{height:100%;width:0;background:linear-gradient(90deg,#35d07f,#f4d34e,#f05b54)}
+.log{max-height:105px;overflow:auto;font-size:12px;color:#d3e2eb;line-height:1.7}.hidden{display:none}
+ul{padding-left:18px;margin:6px 0;font-size:12px;color:#c3d4df;line-height:1.6}
+footer{text-align:center;color:#7994a7;font-size:10px;padding:4px}
+</style></head>
+<body><main id="app">
+<header><div class="logo">🏏 CRICKET CLASH</div><div class="sub">INDIA 🇮🇳 vs AUSTRALIA 🇦🇺 · MOBILE EDITION</div></header>
+<section class="panel" id="setup">
+<h2>NEW MATCH</h2>
+<label class="muted">MATCH FORMAT</label>
+<select id="format"><option value="20">T20 · 20 overs</option><option value="50">ODI · 50 overs</option><option value="90">TEST · 2 innings each · 90-over cap per innings</option></select>
+<h2>CHOOSE YOUR TEAM</h2><div class="teams"><button class="team active" data-team="India">🇮🇳 INDIA</button><button class="team" data-team="Australia">🇦🇺 AUSTRALIA</button></div>
+<p class="muted" id="xi"></p><button class="primary" style="width:100%;margin-top:8px" id="start">START MATCH →</button>
+</section>
+<section class="panel hidden" id="game">
+<div class="score"><div><div class="muted" id="inningsLabel">1st INNINGS</div><div class="big" id="score">0/0</div><div class="muted" id="overs">0.0 overs</div></div><div style="text-align:right"><div class="muted">TARGET</div><div class="big" id="target">—</div><div class="muted" id="runrate">RR 0.00</div></div></div>
+<div class="pills"><span class="pill" id="batting">INDIA BATTING</span><span class="pill" id="formatTag">T20</span><span class="pill" id="inningsTag">INNINGS 1/2</span></div>
+<div id="field"><div class="pitchline"></div><div class="pitchline bottom"></div><div class="stumps"><i></i><i></i><i></i></div><div class="stumps bottom"><i></i><i></i><i></i></div><div id="bowler">🏃</div><div id="batter">🏏</div><div id="ball"></div><div id="fieldmsg">MATCH IN PROGRESS</div></div>
+<div class="panel" style="padding:10px"><div class="score"><b id="actionTitle">BATTING · SWIPE TO HIT</b><span class="muted" id="playerName">Batter</span></div><div class="swipepad" id="swipe"><div><strong id="gestureText">SWIPE IN ANY DIRECTION</strong><small id="gestureHint">Choose your shot direction</small></div></div><div class="dirs"><span>↖ Loft</span><span>← Leg side</span><span>↑ Straight</span><span>→ Off side</span><span>↗ Loft</span></div>
+<div id="bowlControls" class="hidden"><div class="score"><span class="muted">PACE METER · TAP RELEASE</span><b id="paceVal">0 km/h</b></div><div class="meter"><div class="meterfill" id="meterfill"></div></div><button id="release" class="primary" style="width:100%">TAP TO BOWL</button></div>
+</div>
+<div class="row"><button id="switch" class="primary">NEXT BALL</button><button id="restart">EXIT MATCH</button></div>
+<div class="panel"><b style="font-size:13px">COMMENTARY</b><div class="log" id="log">The match is ready. Play your shot!</div></div>
+</section>
+<section class="panel hidden" id="result"><h2>🏆 MATCH RESULT</h2><div class="big" id="resultTitle"></div><p id="resultText" class="muted"></p><button class="primary" id="again" style="width:100%">PLAY AGAIN</button></section>
+<footer>Swipe to play · Tap the pace meter to release · Built for GitHub Pages</footer>
+</main>
+<script>
+const squads={
+India:["Rohit Sharma","Ishan Kishan","Virat Kohli (C)","Shreyas Iyer","KL Rahul","Naman Dhir","Hardik Pandya","Ravindra Jadeja","Varun Chakravarthy","Mohammed Siraj","Jasprit Bumrah"],
+Australia:["Travis Head","David Warner","Steve Smith","Glenn Maxwell","Josh Inglis","Marcus Stoinis","Pat Cummins (C)","Mitchell Starc","Josh Hazlewood","Adam Zampa","Alex Carey"]
+};
+let userTeam="India",fmt=20,innings=1,innOfTeam=1,batTeam="",bowlTeam="",score=0,wickets=0,balls=0,target=null,overLimit=20,playerIndex=0,phase="setup",isUserBatting=true,pace=0,meterTimer=null,battingOrder=[],bowlingOrder=[],matchScores={India:[],Australia:[]},logLines=[];
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".team").forEach(b=>b.onclick=()=>{document.querySelectorAll(".team").forEach(x=>x.classList.remove("active"));b.classList.add("active");userTeam=b.dataset.team;updateXI()});
+function updateXI(){$("xi").textContent=squads[userTeam].join(" · ")}
+updateXI();
+$("start").onclick=()=>{fmt=+$("format").value;overLimit=fmt;innings=1;innOfTeam=1;target=null;matchScores={India:[],Australia:[]};$("setup").classList.add("hidden");$("game").classList.remove("hidden");$("result").classList.add("hidden");startInnings()};
+function startInnings(){
+batTeam=innings%2===1?"India":"Australia"; // innings 1 India, innings 2 Australia; tests alternate
+if(fmt===90){batTeam=["India","Australia","India","Australia"][innings-1];}
+bowlTeam=batTeam==="India"?"Australia":"India";isUserBatting=batTeam===userTeam;
+score=0;wickets=0;balls=0;playerIndex=0;battingOrder=squads[batTeam];bowlingOrder=squads[bowlTeam];overLimit=fmt===90?90:fmt;
+$("inningsLabel").textContent=["1st","2nd","3rd","4th"][innings-1]+" INNINGS";$("target").textContent=target===null?"—":target;$("batting").textContent=batTeam.toUpperCase()+" BATTING";$("formatTag").textContent=fmt===90?"TEST":fmt===50?"ODI":"T20";$("inningsTag").textContent=fmt===90?`INNINGS ${innings}/4`:`INNINGS ${innings}/2`;
+$("log").innerHTML="";addLog(`${batTeam} begin their innings.`);
+setupTurn();updateScore();
+}
+function setupTurn(){
+if(phase==="done")return;
+isUserBatting=batTeam===userTeam;
+$("actionTitle").textContent=isUserBatting?"BATTING · SWIPE TO HIT":"BOWLING · SWIPE + SET PACE";
+$("playerName").textContent=isUserBatting?(battingOrder[Math.min(playerIndex,10)]||"Tailender"):bowlingOrder[(balls+Math.floor(balls/6))%11];
+$("gestureText").textContent=isUserBatting?"SWIPE IN ANY DIRECTION":"SWIPE TO SET LINE";
+$("gestureHint").textContent=isUserBatting?"Swipe when the ball arrives · direction controls shot":"Choose line, then tap release at the right pace";
+$("bowlControls").classList.toggle("hidden",isUserBatting);
+$("swipe").classList.toggle("hidden",!isUserBatting);
+$("switch").textContent=isUserBatting?"WAIT FOR BALL":"NEXT DELIVERY";
+$("fieldmsg").textContent=isUserBatting?"BOWLER RUNNING IN":"YOU ARE BOWLING";
+if(!isUserBatting)startMeter();else stopMeter();
+}
+function startMeter(){stopMeter();pace=0;let dir=1;meterTimer=setInterval(()=>{pace+=dir*4;if(pace>=100){pace=100;dir=-1}if(pace<=0){pace=0;dir=1}$("meterfill").style.width=pace+"%";$("paceVal").textContent=Math.round(105+pace*.65)+" km/h"},35)}
+function stopMeter(){if(meterTimer)clearInterval(meterTimer);meterTimer=null}
+function addLog(t){logLines.unshift(t);$("log").innerHTML=logLines.slice(0,12).map(x=>"• "+x).join("<br>")}
+function updateScore(){$("score").textContent=score+"/"+wickets;$("overs").textContent=`${Math.floor(balls/6)}.${balls%6} overs`;$("runrate").textContent="RR "+(balls?((score*6)/balls).toFixed(2):"0.00")}
+function delivery(runs, wicket, label){
+balls++;if(wicket){wickets++;playerIndex++;addLog(label||"OUT! A wicket falls.");}else{score+=runs;addLog(label|| (runs===0?"Dot ball.":runs===4?"FOUR!":runs===6?"SIX!":runs+" run(s)."));}
+$("ball").style.left=(30+Math.random()*40)+"%";$("ball").style.top=(35+Math.random()*35)+"%";
+updateScore();
+if(score>=(target||Infinity)){finishInnings(true);return}
+if(wickets>=10||balls>=overLimit*6){finishInnings(false);return}
+playerIndex=Math.min(playerIndex,10);setupTurn();
+}
+function finishInnings(chased){stopMeter();matchScores[batTeam].push({score,wickets,balls});addLog(`${batTeam}: ${score}/${wickets} in ${Math.floor(balls/6)}.${balls%6} overs.`);
+if(fmt===90&&innings<4){if(innings===2)target=matchScores.India[0].score+matchScores.Australia[0].score+1;innings++;startInnings();return}
+if(fmt!==90&&innings===1){target=score+1;innings=2;startInnings();return}
+showResult();
+}
+function showResult(){phase="done";stopMeter();$("game").classList.add("hidden");$("result").classList.remove("hidden");
+let a=matchScores.India.reduce((s,x)=>s+x.score,0),b=matchScores.Australia.reduce((s,x)=>s+x.score,0),winner=a===b?"Match tied":a>b?"India win!":"Australia win!";
+if(fmt===90){if(a===b)winner="Match drawn";else winner=a>b?"India win!":"Australia win!";}
+$("resultTitle").textContent=winner;$("resultText").textContent=`India: ${matchScores.India.map(x=>x.score+"/"+x.wickets).join(" & ")} · Australia: ${matchScores.Australia.map(x=>x.score+"/"+x.wickets).join(" & ")}`;}
+function shot(direction){
+let timing=Math.random(),skill=batTeam==="India"?1:1;let chance=Math.random();
+let run=0,wicket=false,label="";
+if(chance<.055){wicket=true;label="BOWLED! The stumps are disturbed."}
+else if(chance<.12){run=0;label="Beaten! Excellent delivery."}
+else{let base=direction.includes("up")||direction.includes("↖")||direction.includes("↗")?Math.random():Math.random();run=base<.22?0:base<.52?1:base<.68?2:base<.87?4:6;
+if(direction==="left"||direction==="right")run=run===6?4:run;
+label=run===6?"MASSIVE SIX!":run===4?"CRACKING FOUR!":run===0?"Dot ball.":`${run} run(s), good running.`}
+delivery(run,wicket,label);
+}
+let sx=0,sy=0,st=0;
+$("swipe").addEventListener("touchstart",e=>{let t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+$("swipe").addEventListener("touchend",e=>{if(!isUserBatting)return;let t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.hypot(dx,dy)<18)return;let d=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy<0?"up":"down");shot(d);$("fieldmsg").textContent="SHOT: "+d.toUpperCase()},{passive:true});
+$("swipe").addEventListener("mousedown",e=>{sx=e.clientX;sy=e.clientY});
+$("swipe").addEventListener("mouseup",e=>{if(!isUserBatting)return;let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)<18)return;shot(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy<0?"up":"down"))});
+$("release").onclick=()=>{if(isUserBatting)return;stopMeter();let speed=105+pace*.65;let chance=Math.random(),wicket=false,runs=0,label="";if(chance<.07){wicket=true;label="WICKET! You beat the batter."}else if(chance<.25){runs=0;label="Dot ball. Tight line and length."}else if(chance<.52){runs=1;label="Single taken."}else if(chance<.76){runs=2;label="Two runs."}else if(chance<.93){runs=4;label="FOUR! The batter finds the gap."}else{runs=6;label="SIX! Sent over the rope."}if(pace>85&&Math.random()<.12){wicket=true;runs=0;label="THUNDERBOLT! Bowled at "+Math.round(speed)+" km/h — wicket!"}delivery(runs,wicket,label);};
+$("switch").onclick=()=>{if(isUserBatting){addLog("Swipe on the pitch to play your shot.");}else $("release").click()};
+$("restart").onclick=()=>{stopMeter();$("game").classList.add("hidden");$("result").classList.add("hidden");$("setup").classList.remove("hidden");phase="setup";};
+$("again").onclick=()=>{$("result").classList.add("hidden");$("setup").classList.remove("hidden");phase="setup"};
+</script></body></html>
